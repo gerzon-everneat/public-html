@@ -880,6 +880,8 @@ function renderLocation(region, loc, siblings) {
     description,
     canonical,
     depth,
+    // CT location pages follow the Fairfield County Figma (8701:25834) white/grey surfaces.
+    bodyClass: region.key === 'ct' ? 'region-ct' : '',
   }) + `
 ${nav(depth)}
 
@@ -1282,6 +1284,11 @@ function selfcheck() {
   const nycHtml = renderLocation(REGIONS[0], { slug: 'bowery', name: 'Bowery', quote: 'Manhattan' }, mk('Bowery', 'SoHo'));
   a.equal(nycHtml.includes('Nearby locations.') && nycHtml.includes('Rachel K.') && nycHtml.includes('What makes Everneat different?'), true);
   a.equal(nycHtml.includes('<circle'), false);
+
+  // Region class: CT location pages only, never NYC/NJ.
+  a.equal(renderLocation(ct, towns[0], towns).includes('<body class="region-ct">'), true);
+  a.equal(nycHtml.includes('region-ct'), false);
+  a.equal(renderLocation(REGIONS.find((r) => r.key === 'nj'), { slug: 'hoboken', name: 'Hoboken' }, mk('Hoboken')).includes('region-ct'), false);
 
   console.log('selfcheck ok');
 }
