@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if(/[?&]hero=loop\b/.test(location.search))document.documentElement.classList.add('hero-loop');</script>
+<script>if(/[?&]hero=(loop|all)\b/.test(location.search))document.documentElement.classList.add('hero-loop');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Cleaning · Everneat</title>
@@ -1344,6 +1344,29 @@
   var pin=document.querySelector('.hero-pin'),scene=document.querySelector('.hero-media');
   if(!pin||!scene||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   var loopMode=document.documentElement.classList.contains('hero-loop');
+  if(loopMode&&/[?&]hero=all\b/.test(location.search)){
+    // Version C: all 7 clips as one seamless autoplay playlist (two stacked videos,
+    // the next one preloads while the current plays, then they cross-fade), no pin.
+    var n=7,idx=0,vids=[0,1].map(function(){
+      var e=document.createElement('video');
+      e.muted=true;e.playsInline=true;e.preload='auto';
+      e.setAttribute('muted','');e.setAttribute('playsinline','');
+      e.style.transition='opacity .6s ease';scene.appendChild(e);return e;
+    });
+    var src=function(i){return '../assets/home-hero-'+((i%n)+1)+'.mp4';};
+    var cur2=0;
+    vids[0].src=src(0);vids[1].src=src(1);vids[1].style.opacity=0;
+    vids[0].style.opacity=1;
+    vids[0].addEventListener('playing',function(){scene.classList.add('has-clip');},{once:true});
+    vids[0].play().catch(function(){});
+    vids.forEach(function(v,k){v.addEventListener('ended',function(){
+      var nx=1-k;idx++;
+      vids[nx].currentTime=0;vids[nx].play().catch(function(){});
+      vids[nx].style.opacity=1;v.style.opacity=0;
+      setTimeout(function(){v.src=src(idx+1);v.load();},700);
+    });});
+    return;
+  }
   if(loopMode){
     // Version B: plain muted autoplay loop, no pin, every screen size.
     var lv=document.createElement('video');
