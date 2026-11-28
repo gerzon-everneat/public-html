@@ -606,7 +606,7 @@
   .region-ct .nbh-col ul{line-height:17px}
 
   .region-ct .faq{padding:64px 0}
-  .region-ct .faq-item summary{font-size:22px;line-height:26px}
+  .region-ct .faq-item summary{font-size:21px;letter-spacing:-.4px;line-height:26px}
   .region-ct .faq-a{padding:0 24px 28px;line-height:24px;max-width:698px}
 
   .region-ct .cta{padding-block:72px 48px}
@@ -626,3 +626,25 @@
 }
 @media(min-width:1200px){.region-ct .retail-copy{padding-left:32px}}
 @media(min-width:1400px){.region-ct .foot-cols{grid-template-columns:repeat(3,344px) minmax(0,1fr);gap:0}}
+/* CT round 4: type sizes per Figma 8701:25834 (desktop only) */
+@media(min-width:901px){
+  .region-ct .crumbs,.region-ct .crumbs li{font-size:12px;letter-spacing:.24px;color:#64686a}
+  .region-ct .crumbs a{color:#565a56}
+  .region-ct .crumbs li:nth-last-child(-n+5):not(.sep),.region-ct .crumbs li:nth-last-child(-n+5):not(.sep) a{color:#15171a;font-weight:600}
+  .region-ct .lhero .btn{font-size:16px;font-weight:600;padding-inline:0;justify-content:center}
+  .region-ct .lhero .btn--dark{width:210px}
+  .region-ct .lhero .btn--ghost{width:190px}
+  .region-ct .locintro .stars{color:#0f172a;letter-spacing:4px;margin-right:4px}
+  .region-ct .sec-intro{font-size:24px}
+  .region-ct .cmp-head .cmp-alt{font-size:12px;padding-inline:8px}
+  .region-ct .phase-desc h4{font-size:20px;letter-spacing:0}
+  .region-ct .phase-desc p{font-size:13px;line-height:1.35}
+  .region-ct .pub-copy p{font-size:20px;line-height:30px;text-align:justify}
+  .region-ct .pub-copy .btn,.region-ct .retail-copy .btn{font-size:18px;font-weight:400}
+  .region-ct .retail-copy p{font-size:20px}
+  .region-ct .cov-sub{font-size:20px}
+  .region-ct .cov-map-foot .ct{color:#64686a}
+  .region-ct .svc .btn--lime{font-weight:400}
+  .region-ct .testi-inner{padding-top:154px}
+  .region-ct .testi-stats{margin-top:101px}
+}
