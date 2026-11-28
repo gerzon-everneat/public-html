@@ -654,7 +654,9 @@
 .region-ct .cta-br{display:none}
 @media(min-width:901px){
   .region-ct .cta-br{display:inline}
-  /* Figma photo layer: 113.47% x 127.66% of the frame, offset -4.44% / -16.41% */
-  .region-ct .testi-media{inset:auto;left:-4.44%;top:-16.41%;width:113.47%;height:127.66%;background-position:0 0;background-size:100% 100%}
+}
+/* Figma photo layer: 113.47% wide, offset -4.44%, natural aspect, bottom at 801px of the 720 frame (needs >=1200 so the photo still covers) */
+@media(min-width:1200px){
+  .region-ct .testi-media{inset:auto;left:-4.44%;top:-16.41%;width:113.47%;height:127.66%;background-position:0 100%;background-size:100% auto}
 }
 @media(min-width:901px) and (max-width:1199px){.region-ct .retail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}}
