@@ -484,3 +484,10 @@
 
 /* Inline region map (Figma 8711:1252 / 8711:1268) — hero card and coverage card. */
 .rmap{display:block;width:100%;height:auto}
+
+/* Connecticut location pages: background fills from Figma "Fairfield County Location" 8701:25834.
+   Scoped to body.region-ct (emitted by the builder for CT only) so NYC/NJ stay unchanged. */
+.region-ct{--bg:#ffffff;--panel:#f5f4f2;--taupe:#c8c6bc;--butter:rgba(201,196,43,.12);--dark:#1a1815}
+.region-ct .protect{background:#eae6da}
+.region-ct .coverage{background:#eff1ee}
+.region-ct .testi-media::after{background:rgba(0,0,0,.55)}
