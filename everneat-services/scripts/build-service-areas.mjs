@@ -145,7 +145,13 @@ function sanitizeHtml(html) {
 }
 
 /** Does an HTML/text field carry anything worth rendering a section for? */
-const hasContent = (v) => typeof v === 'string' && v.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim().length > 0;
+// ponytail: CMS placeholders ("xxx", "TBD", "lorem ipsum", "todo") count as empty so the block is omitted.
+const PLACEHOLDER = /^(x+|tbd|todo|lorem ipsum)[.!]*$/i;
+const hasContent = (v) => {
+  if (typeof v !== 'string') return false;
+  const t = v.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+  return t.length > 0 && !PLACEHOLDER.test(t);
+};
 
 /** "a, b, c" -> ['a','b','c'], de-duped, blanks dropped. */
 const splitList = (v) => String(v ?? '')
@@ -1227,6 +1233,13 @@ function selfcheck() {
   a.equal(sanitizeHtml('<a href="javascript:bad()">x</a>'), '<a href="#">x</a>');
   a.equal(hasContent('<p id=""><br></p>'), false);
   a.equal(hasContent('<p>Cleaning in Bowery</p>'), true);
+  a.equal(hasContent('<p>xxx</p>'), false);
+  a.equal(hasContent('<p> XXXX </p>'), false);
+  a.equal(hasContent('<p>TBD</p>'), false);
+  a.equal(hasContent('<p>Lorem ipsum</p>'), false);
+  a.equal(hasContent('   '), false);
+  a.equal(hasContent('<p>Xerox copiers wiped daily</p>'), true);
+  a.equal(hasContent('<p>xxx and real copy</p>'), true);
 
   a.equal(esc('<script>&"'), '&lt;script&gt;&amp;&quot;');
   a.equal(namesList(['A', 'B', 'C', 'D', 'E'], 3), 'A, B, and C');
