@@ -85,7 +85,7 @@
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;display:flex;align-items:center;
     min-height:min(90vh,880px);padding-bottom:56px;background:#cbc8c0}
-  .hero-media{position:absolute;inset:0;background:url(https://cdn.everneat.co/assets/services/home-cleaning/everneat-home-cleaning-service-nyc.jpg) center 40%/cover no-repeat}
+  .hero-media{position:absolute;inset:0;background:url(../assets/home-protect.jpg) center 40%/cover no-repeat}
   .hero-media::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25)}
   .hero-inner{position:relative;z-index:2;width:100%;color:#fff;padding-block:clamp(32px,7vh,72px);text-align:center}
   .hero-cap{font-size:clamp(13px,1.2vw,16px);letter-spacing:.12em;text-transform:uppercase;
@@ -471,52 +471,14 @@
   .x-item.on .plus{background:var(--lime);border-color:var(--lime);color:#24230f}
   .x-item.on .x-add{font-weight:600}
 
-  /* ---------- scroll-scrubbed film (same technique as the main page; see SCROLL-SCRUB-SPEC.md) ---------- */
-  .protect{background:var(--cream);padding:var(--pad) 0}
-  .protect-stage{position:relative;overflow:hidden;background:#d7d2c6;min-height:clamp(420px,70vh,640px)}
-  .phase-scene{position:absolute;inset:0}
-  .phase-scene>img,.phase-scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%}
-  .phase-scene>video{opacity:0;transition:opacity .5s ease}
-  .phase-scene>img{transition:opacity .5s ease}
-  .phase-scene.has-clip>video{opacity:1}
-  .phase-scene.has-clip>img{opacity:0}
-  .protect-veil{position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse 34% 38% at 17% 20%,rgba(255,255,255,.94) 0%,rgba(255,255,255,.9) 38%,
-      rgba(255,255,255,.6) 66%,rgba(255,255,255,.2) 85%,rgba(255,255,255,0) 100%)}
-  .protect-copy{position:absolute;top:0;left:0;right:0;z-index:2;padding:clamp(28px,4.5vw,64px) var(--edge) 0}
-  .protect-copy .sec-title,.protect-copy .sec-intro{
-    text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 16px rgba(255,255,255,.95),0 0 38px rgba(255,255,255,.7)}
-  .protect-copy .sec-intro{max-width:460px}
-  .prot-bar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);
-    background:transparent;border-top:1px solid rgba(31,29,24,.14)}
-  .prot-step{padding:clamp(16px,1.7vw,24px) clamp(18px,2vw,30px);border-right:1px solid rgba(31,29,24,.14);
-    min-width:0;background:rgba(255,255,255,.66)}
-  .prot-step:last-child{border-right:none}
-  .prot-step.on{background:rgba(201,196,43,.78)}
-  .prot-step strong{display:block;font-family:var(--sans);font-style:normal;font-weight:800;
-    font-size:clamp(15px,1.2vw,18px);line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:7px}
-  .prot-step p{margin:0;font-size:clamp(13.5px,1.02vw,15.5px);line-height:1.45;color:var(--ink)}
-  .prot-bar::after{content:"";position:absolute;top:-1px;left:0;height:3px;width:calc(var(--p,0) * 100%);background:var(--ink)}
-  @media (prefers-reduced-motion:no-preference){
-    .protect{height:280vh;padding:0}
-    .protect-stage{position:sticky;top:80px;height:calc(100vh - 80px);min-height:0}
-    .prot-step{transition:background-color .45s ease}
-    .prot-step strong,.prot-step p{transition:color .4s ease}
-  }
-  @media (prefers-reduced-motion:reduce){.prot-bar::after{width:100%}}
-  /* <=900px: pin off, static 3-step section, no clip fetched */
-  @media (max-width:900px){
-    .protect{height:auto;padding:var(--pad) 0}
-    .protect-stage{position:relative;top:auto;height:auto;min-height:clamp(420px,70vh,640px);
-      display:flex;flex-direction:column;justify-content:flex-end}
-    .protect-veil{width:100%;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,
-      rgba(255,255,255,.9) 24%,rgba(255,255,255,.5) 44%,rgba(255,255,255,0) 62%)}
-    .protect-copy .sec-intro{max-width:none}
-    .prot-bar{position:relative;grid-template-columns:1fr}
-    .prot-bar::after{width:100%}
-    .prot-step{border-right:none;border-top:1px solid rgba(31,29,24,.14)}
-    .prot-step:first-child{border-top:none}
-    .prot-step p{font-size:13.5px}
+  /* ---------- hero film: clip scrubbed by scroll (see SCROLL-SCRUB-SPEC.md) ---------- */
+  .hero-media>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;
+    opacity:0;transition:opacity .5s ease}
+  .hero-media.has-clip>video{opacity:1}
+  /* Pin + scrub only on desktop with motion allowed; elsewhere the poster is the hero. */
+  @media (min-width:901px) and (prefers-reduced-motion:no-preference){
+    .hero-pin{height:240vh}
+    .hero-pin .hero{position:sticky;top:80px;height:calc(100vh - 80px);min-height:0}
   }
 </style>
 </head>
@@ -555,6 +517,7 @@
 </header>
 
 <!-- ===================== HERO ===================== -->
+<div class="hero-pin">
 <section class="hero">
   <div class="hero-media" role="img" aria-label="A calm, minimal kitchen and dining room"></div>
   <div class="hero-inner wrap">
@@ -567,6 +530,7 @@
     </div>
   </div>
 </section>
+</div>
 
 <!-- ===================== HERO SUB + FEATURE ===================== -->
 <section class="herosub">
@@ -817,25 +781,6 @@
         <span class="x-cap"><span class="n">Organization</span><span class="p">+$30</span></span>
         <span class="x-add"><span class="plus">+</span>add per visit</span>
       </a>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== SCROLL-SCRUBBED FILM ===================== -->
-<section class="protect" id="protection">
-  <div class="protect-stage">
-    <div class="phase-scene">
-      <img src="../assets/home-protect.jpg" alt="Two Everneat cleaners wiping down a marble kitchen island">
-    </div>
-    <div class="protect-veil"></div>
-    <div class="protect-copy">
-      <h2 class="sec-title">Every visit, every surface</h2>
-      <p class="sec-intro">Two cleaners, one checklist. Scroll to watch a visit from first wipe to final check.</p>
-    </div>
-    <div class="prot-bar">
-      <div class="prot-step"><strong>Arrive</strong><p>Your team arrives with our probiotic products and the checklist for your home.</p></div>
-      <div class="prot-step"><strong>Clean</strong><p>Room by room, top to bottom, every point on the list.</p></div>
-      <div class="prot-step"><strong>Finish</strong><p>Every point checked off before we leave. Happiness guaranteed.</p></div>
     </div>
   </div>
 </section>
@@ -1392,36 +1337,26 @@
 })();
 </script>
 <script>
-// Scroll-scrubbed film: currentTime follows scroll (rAF lerp, never queue a seek mid-seek).
-// Desktop + motion-OK only; elsewhere the poster is the section and no clip is fetched.
+// Hero film: currentTime follows scroll (rAF lerp, never queue a seek mid-seek).
+// Desktop + motion-OK only; elsewhere the poster is the hero and no clip is fetched.
 (function(){
-  var el=document.querySelector('.protect');
-  if(!el)return;
-  var steps=[].slice.call(el.querySelectorAll('.prot-step'));
-  var scene=el.querySelector('.phase-scene');
-  var vid=null,asked=false,target=0,cur=0,tick=false;
-  var scrub=matchMedia('(min-width:901px)').matches&&matchMedia('(prefers-reduced-motion:no-preference)').matches;
-  function load(){
-    asked=true;
-    fetch('../assets/home-protect.mp4').then(function(r){
-      if(!r.ok)throw new Error(r.status);return r.blob();
-    }).then(function(b){
-      var v=document.createElement('video');
-      v.muted=true;v.playsInline=true;v.preload='auto';
-      v.setAttribute('muted','');v.setAttribute('playsinline','');
-      v.addEventListener('loadeddata',function(){scene.classList.add('has-clip');},{once:true});
-      v.src=URL.createObjectURL(b);
-      scene.appendChild(v);vid=v;
-    }).catch(function(){});
-  }
+  var pin=document.querySelector('.hero-pin'),scene=document.querySelector('.hero-media');
+  if(!pin||!scene||!(matchMedia('(min-width:901px)').matches&&matchMedia('(prefers-reduced-motion:no-preference)').matches))return;
+  var vid=null,target=0,cur=0,tick=false;
+  fetch('../assets/home-protect.mp4').then(function(r){
+    if(!r.ok)throw new Error(r.status);return r.blob();
+  }).then(function(b){
+    var v=document.createElement('video');
+    v.muted=true;v.playsInline=true;v.preload='auto';
+    v.setAttribute('muted','');v.setAttribute('playsinline','');
+    v.addEventListener('loadeddata',function(){scene.classList.add('has-clip');},{once:true});
+    v.src=URL.createObjectURL(b);
+    scene.appendChild(v);vid=v;
+  }).catch(function(){});
   function update(){
     tick=false;
-    var r=el.getBoundingClientRect(),total=r.height-innerHeight;
-    target=total>0?Math.min(1,Math.max(0,-r.top/total)):1;
-    var s=target>=0.62?2:target>=0.30?1:0;
-    steps.forEach(function(n,i){n.classList.toggle('on',i<=s);});
-    if(scrub)el.style.setProperty('--p',target.toFixed(4));
-    if(scrub&&!asked&&r.top<innerHeight*1.5&&r.bottom>0)load();
+    var total=pin.offsetHeight-innerHeight;
+    target=total>0?Math.min(1,Math.max(0,-pin.getBoundingClientRect().top/total)):0;
   }
   function loop(){
     if(vid&&vid.duration&&!vid.seeking){
@@ -1432,8 +1367,7 @@
     requestAnimationFrame(loop);
   }
   addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(update);}},{passive:true});
-  update();
-  if(scrub)requestAnimationFrame(loop);
+  update();requestAnimationFrame(loop);
 })();
 </script>
 </body>
