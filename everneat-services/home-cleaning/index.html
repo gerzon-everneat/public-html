@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>if(!/[?&]hero=scroll\b/.test(location.search))document.documentElement.classList.add('hero-loop');</script>
+<script>if(/[?&]hero=loop\b/.test(location.search))document.documentElement.classList.add('hero-loop');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Cleaning · Everneat</title>
@@ -1345,7 +1345,7 @@
 </script>
 <script>
 // Hero film: currentTime follows scroll (rAF lerp, never queue a seek mid-seek).
-// Default = autoplay loop. ?hero=scroll = scroll-scrubbed film (desktop + motion-OK only). Reduced motion: poster only.
+// Default = scroll-scrubbed film (desktop + motion-OK only). ?hero=loop = autoplay loop. Reduced motion: poster only.
 (function(){
   var pin=document.querySelector('.hero-pin'),scene=document.querySelector('.hero-media');
   if(!pin||!scene||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
