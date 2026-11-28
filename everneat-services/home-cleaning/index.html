@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(/[?&]hero=loop\b/.test(location.search))document.documentElement.classList.add('hero-loop');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home Cleaning · Everneat</title>
@@ -477,8 +478,8 @@
   .hero-media.has-clip>video{opacity:1}
   /* Pin + scrub only on desktop with motion allowed; elsewhere the poster is the hero. */
   @media (min-width:901px) and (prefers-reduced-motion:no-preference){
-    .hero-pin{height:240vh}
-    .hero-pin .hero{position:sticky;top:80px;height:calc(100vh - 80px);min-height:0}
+    html:not(.hero-loop) .hero-pin{height:240vh}
+    html:not(.hero-loop) .hero-pin .hero{position:sticky;top:80px;height:calc(100vh - 80px);min-height:0}
   }
 </style>
 </head>
@@ -1338,10 +1339,22 @@
 </script>
 <script>
 // Hero film: currentTime follows scroll (rAF lerp, never queue a seek mid-seek).
-// Desktop + motion-OK only; elsewhere the poster is the hero and no clip is fetched.
+// Default = scrub (desktop + motion-OK only). ?hero=loop = autoplay loop. Reduced motion: poster only.
 (function(){
   var pin=document.querySelector('.hero-pin'),scene=document.querySelector('.hero-media');
-  if(!pin||!scene||!(matchMedia('(min-width:901px)').matches&&matchMedia('(prefers-reduced-motion:no-preference)').matches))return;
+  if(!pin||!scene||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var loopMode=document.documentElement.classList.contains('hero-loop');
+  if(loopMode){
+    // Version B: plain muted autoplay loop, no pin, every screen size.
+    var lv=document.createElement('video');
+    lv.muted=true;lv.loop=true;lv.autoplay=true;lv.playsInline=true;
+    lv.setAttribute('muted','');lv.setAttribute('playsinline','');
+    lv.addEventListener('playing',function(){scene.classList.add('has-clip');},{once:true});
+    lv.src='../assets/home-protect.mp4';
+    scene.appendChild(lv);lv.play().catch(function(){});
+    return;
+  }
+  if(!matchMedia('(min-width:901px)').matches)return;
   var vid=null,target=0,cur=0,tick=false;
   fetch('../assets/home-protect.mp4').then(function(r){
     if(!r.ok)throw new Error(r.status);return r.blob();
