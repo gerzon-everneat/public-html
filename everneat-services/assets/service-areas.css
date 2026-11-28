@@ -491,3 +491,26 @@
 .region-ct .protect{background:#eae6da}
 .region-ct .coverage{background:#eff1ee}
 .region-ct .testi-media::after{background:rgba(0,0,0,.55)}
+/* CT card surfaces per Figma 8701:25834 (hero map 8701:25859, steps 8701:26107.., compare 8701:26166,
+   phases 8701:26263, blueprint 8701:26286, retail 8701:26316, cov-map 8701:26352, faq 8701:26462). */
+.region-ct .map-card{border:0;box-shadow:none}
+.region-ct .svc-step{margin-bottom:24px}
+@media(min-width:900px){.region-ct .svc .wrap{padding-inline:0}}
+.region-ct .cmp-photo{border-radius:16px}
+.region-ct .cmp{border-color:#dfe2dc;border-radius:16px}
+.region-ct .cmp-row+.cmp-row{border-top-color:#dfe2dc}
+.region-ct .xmark{border-color:#ccd0c9}
+.region-ct .band.g2{background:#d9d3c8}
+.region-ct .band.g3{background:#c8c6bc}
+.region-ct .phase-desc{gap:0;border-radius:16px 16px 0 0;background:linear-gradient(90deg,rgba(201,196,43,.75),rgba(222,224,168,.75))}
+.region-ct .pb{padding:20px 28px}
+.region-ct .pb p{color:#383829}
+.region-ct .blueprint{border-color:#141412;border-radius:16px;box-shadow:none}
+.region-ct .bp-div{border-top:1.5px solid #141412}
+.region-ct .bp-item{border-top:1px solid #e8e4d7}
+.region-ct .retail-img{border:1px solid #000;border-radius:32px}
+.region-ct .cov-map{border-color:#dfe2dc}
+.region-ct .faq-item{border:1px solid #000;border-radius:0;margin-bottom:0;background:transparent}
+.region-ct .faq-item+.faq-item{border-top:0}
+.region-ct .faq-item:first-of-type{border-radius:16px 16px 0 0}
+.region-ct .faq-item:last-of-type{border-radius:0 0 16px 16px}
