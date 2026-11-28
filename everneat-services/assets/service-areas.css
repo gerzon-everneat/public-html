@@ -652,4 +652,9 @@
   .region-ct .cov-map-foot{position:relative;top:3px}
 }
 .region-ct .cta-br{display:none}
-@media(min-width:901px){.region-ct .cta-br{display:inline}}
+@media(min-width:901px){
+  .region-ct .cta-br{display:inline}
+  /* Figma photo layer: 113.47% x 127.66% of the frame, offset -4.44% / -16.41% */
+  .region-ct .testi-media{inset:auto;left:-4.44%;top:-16.41%;width:113.47%;height:127.66%;background-position:0 0;background-size:100% 100%}
+}
+@media(min-width:901px) and (max-width:1199px){.region-ct .retail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}}
