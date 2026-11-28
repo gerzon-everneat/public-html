@@ -67,11 +67,46 @@ const REGIONS = [
     state: 'CT',
     // Figma 8701:25834, verbatim
     where: 'Fairfield County',
-    heroMap: 'ct-hero-map.svg',
-    coverageMap: 'ct-hero-map.svg',
+    // The {{Region}} breadcrumb level. No county page exists, so it is not a link.
+    county: 'Fairfield County',
     faqImage: 'faq.jpg',
     manufacture: 'the probiotic technology we manufacture right here in Fairfield, CT',
     legendArea: 'Region served',
+    // Figma hero-map-svg 8711:1252 (608x439). The coverage map 8711:1268 is the same
+    // drawing at 0.6993x shifted -33.6px, so it is one drawing with two viewBoxes.
+    // Pin centres are keyed by API slug; `bridgeport` is the frame's "pin-blackrock".
+    // A slug with no entry simply gets no pin, and nothing is drawn for a town the
+    // API does not list.
+    map: {
+      heroBox: '0 0 608 439',
+      coverageBox: '48 0 512 439',
+      notServed: 'M80.5 263.8L517.5 130.9L506.4 50.3L350.3 28.2L169.1 52.4L93.6 146L80.5 263.8Z',
+      served: 'M80.5 263.8L517.5 130.9L525.5 213.5L466.1 246.7L410.7 259.8L360.4 287L310 294L254.7 317.2L199.3 322.2L148.9 340.3L94.6 346.4L80.5 263.8Z',
+      pins: {
+        greenwich: [103.6, 322.2], stamford: [146.9, 308.1], darien: [182.2, 298], norwalk: [225.5, 284.9],
+        westport: [276.8, 268.8], fairfield: [350.3, 245.7], bridgeport: [393.6, 232.6], stratford: [463.1, 211.4],
+        'new-canaan': [180.2, 257.8], wilton: [223.4, 244.7], weston: [267.8, 231.6], easton: [324.1, 213.5],
+        trumbull: [380.5, 196.3],
+      },
+    },
+    // Figma ct-coverage 8701:26347: columns by geography, west to east. Names and
+    // links still come from the API; see groupColumns() for the fallback.
+    groups: [
+      ['Shoreline', ['greenwich', 'stamford', 'darien', 'norwalk', 'westport', 'fairfield']],
+      ['Inland', ['new-canaan', 'weston', 'wilton', 'easton']],
+      ['Bridgeport &amp; east', ['bridgeport', 'trumbull', 'stratford']],
+    ],
+    // Figma ct-section services 8701:26106: one photo and one "where" line per step.
+    svcImages: ['ct-svc-01.jpg', 'ct-svc-02.jpg', 'ct-svc-03.jpg', 'ct-svc-04.jpg', 'nyc-service.png'],
+    svcWhere: (town, st, county) => [
+      `For hosts in ${town}, ${st} and across ${county}.`,
+      `Serving homes throughout ${town}, ${st}.`,
+      `For offices and studios in ${town}, ${st} and nearby towns.`,
+      `For commercial spaces in ${town}, ${st} and nearby towns.`,
+      `For events and venues in ${town}, ${st}.`,
+    ],
+    // Figma testimonial 8701:26325
+    testi: { space: 'home', avatar: 'ct-testi-avatar.jpg', who: 'James J.', by: 'James J. &middot; Fairfield &middot; Home client, 2&times; monthly' },
   },
   {
     key: 'nj',
@@ -134,7 +169,7 @@ const validUrl = (u) => {
  */
 function elsewhere(name, region) {
   return region.where.toLowerCase().includes(name.toLowerCase())
-    ? `the rest of ${region.label}`
+    ? `the rest of ${region.county ?? region.label}`
     : region.where;
 }
 
@@ -274,9 +309,11 @@ function nav(depth) {
 function crumbs(depth, trail) {
   const parts = trail.map((c, i) => {
     const last = i === trail.length - 1;
-    const cell = last || !c.href
+    const cell = last
       ? `<li><span aria-current="page">${esc(c.label)}</span></li>`
-      : `<li><a href="${c.href}">${esc(c.label)}</a></li>`;
+      : c.href
+        ? `<li><a href="${c.href}">${esc(c.label)}</a></li>`
+        : `<li><span>${esc(c.label)}</span></li>`;
     return i === 0 ? cell : `<li class="sep" aria-hidden="true">/</li>\n        ${cell}`;
   }).join('\n        ');
   return `<nav aria-label="Breadcrumb">
@@ -346,15 +383,54 @@ const GENERATED = (region, extra = '') =>
 
 /* -------------------------------------------------- shared page components */
 
+/**
+ * The designed region map as inline SVG, one pin per API-listed location that has a
+ * designed position. `current` (a slug) gets the larger "active" pin (Figma's
+ * "pin-active ({{Town}}, reposition per page)") and is painted last so it sits on top.
+ */
+function regionMap(region, locations, current, viewBox, label) {
+  const m = region.map;
+  const pins = locations
+    .filter((l) => m.pins[l.slug])
+    .sort((a, b) => Number(a.slug === current) - Number(b.slug === current))
+    .map((l) => {
+      const [x, y] = m.pins[l.slug];
+      const on = l.slug === current;
+      return `<circle${on ? ' class="on"' : ''} cx="${x}" cy="${y}" r="${on ? 10.1 : 7}" fill="#C9C42B" stroke="#15171A" stroke-width="${on ? 2.01 : 1.01}"><title>${esc(l.name)}</title></circle>`;
+    }).join('\n          ');
+  return `<svg class="rmap" viewBox="${viewBox}" role="img" aria-label="${esc(label)}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="${m.notServed}" stroke="#15171A" stroke-width="1.51" stroke-dasharray="6 6"/>
+          <path d="${m.served}" fill="#fff" stroke="#15171A" stroke-width="1.51"/>
+          ${pins}
+        </svg>`;
+}
+
+/**
+ * Designed (non-alphabetical) directory columns, or null to fall back to A-Z.
+ * Falls back whenever the API lists a location the design has no column for, so a
+ * newly published town is never silently dropped from the directory.
+ */
+function groupColumns(region, locations) {
+  if (!region.groups) return null;
+  const bySlug = new Map(locations.map((l) => [l.slug, l]));
+  const grouped = new Set(region.groups.flatMap(([, slugs]) => slugs));
+  if (locations.some((l) => !grouped.has(l.slug))) return null;
+  return region.groups
+    .map(([label, slugs]) => ({ label, items: slugs.map((s) => bySlug.get(s)).filter(Boolean) }))
+    .filter((g) => g.items.length);
+}
+
 /** Map card. Prefers the API-provided map (see USE_API_MAP_EMBED); otherwise the
  *  designed region map. Returns '' when neither exists, and the hero goes single-column. */
-function mapSlot(region, loc, depth, alt) {
+function mapSlot(region, loc, depth, alt, siblings = []) {
   const R = up(depth);
   const apiMap = USE_API_MAP_EMBED ? validUrl(loc?.map) : null;
   const inner = apiMap
     ? `<div class="map-embed"><iframe src="${esc(apiMap)}" title="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`
-    : region.heroMap
-      ? `<img src="${R}assets/${region.heroMap}" alt="${esc(alt)}" width="608" height="439" loading="lazy">`
+    : region.map
+      ? regionMap(region, siblings, loc?.slug, region.map.heroBox, alt)
+      : region.heroMap
+        ? `<img src="${R}assets/${region.heroMap}" alt="${esc(alt)}" width="608" height="439" loading="lazy">`
       : '';
   if (!inner) return '';
   return `<div class="map-card">
@@ -376,12 +452,18 @@ function directory(region, locations, depth, current) {
   const R = up(depth);
   const S = `${R}service-areas/${region.key}/`;
 
-  const map = region.coverageMap
+  const mapAlt = `Coverage map of Everneat's ${region.label} service area`;
+  const count = region.county
+    ? `${locations.length} ${locations.length === 1 ? 'area' : 'areas'} &middot; ${esc(region.county)}`
+    : `${locations.length} ${locations.length === 1 ? 'location' : 'locations'}`;
+  const map = region.map || region.coverageMap
     ? `<div class="cov-map">
-        <img src="${R}assets/${region.coverageMap}" alt="Coverage map of Everneat's ${region.label} service area" width="358" height="307" loading="lazy">
+        ${region.map
+          ? regionMap(region, locations, current, region.map.coverageBox, mapAlt)
+          : `<img src="${R}assets/${region.coverageMap}" alt="${mapAlt}" width="358" height="307" loading="lazy">`}
         <div class="cov-map-foot">
           <span class="lg"><i></i>Live service area</span>
-          <span class="ct">${locations.length} ${locations.length === 1 ? 'location' : 'locations'}</span>
+          <span class="ct">${count}</span>
         </div>
       </div>`
     : '';
@@ -397,12 +479,14 @@ function directory(region, locations, depth, current) {
     </div>`;
   }
 
-  const cols = columns(locations, 3).map((col) => {
+  const groups = groupColumns(region, locations)
+    ?? columns(locations, 3).map((col) => ({ label: esc(rangeLabel(col)), items: col }));
+  const cols = groups.map(({ label, items: col }) => {
     const items = col.map((l) => (l.slug === current
       ? `<li class="nbh-here"><strong>${esc(l.name)}</strong><span class="tag">you are here</span></li>`
       : `<li><a href="${S}${esc(l.slug)}/">${esc(l.name)}</a></li>`)).join('\n          ');
     return `<div class="nbh-col">
-        <h3>${esc(rangeLabel(col))} <span>${col.length}</span></h3>
+        <h3>${label} <span>${col.length}</span></h3>
         <ul>
           ${items}
         </ul>
@@ -693,7 +777,15 @@ function renderLocation(region, loc, siblings) {
   const services = splitList(loc.services);
   const neighborhoods = splitList(loc.neighborhoods);
   const near = elsewhere(name, region);
-  const map = mapSlot(region, loc, depth, `Map of Everneat's service area around ${name}, ${stateLabel}`);
+  const map = mapSlot(region, loc, depth, `Map of Everneat's service area around ${name}, ${stateLabel}`, siblings);
+  // Set only for the Fairfield County template (Figma 8701:25834).
+  const county = region.county ? esc(region.county) : '';
+  const svcWhere = region.svcWhere?.(esc(name), esc(stateLabel), county);
+  const testi = region.testi
+    ?? { space: 'apartment', avatar: 'avatar.jpg', who: 'Rachel K.', by: 'Rachel K. &middot; Upper West Side &middot; Home client, 2&times; monthly' };
+  // Optional per-town sentence ({{unique_local_sentence}} in Figma 8701:26460). Nothing is
+  // rendered, not even a placeholder, until the API carries the field.
+  const localLine = validName(loc.unique_local_sentence) ? `${esc(loc.unique_local_sentence.trim())} ` : '';
 
   const svcRows = [
     ['01', 'Airbnb &amp; Short-Term Rental', 'Turnovers built for volume',
@@ -716,18 +808,18 @@ function renderLocation(region, loc, siblings) {
       `Pre-event setup and full post-event reset for venues, private dining, and event spaces across ${esc(region.where)}.`,
       `For events and venues in ${esc(name)}.`, `${R}event-cleaning/`, 'Quote my Event Cleaning',
       'An Everneat specialist preparing a venue before an event'],
-  ].map(([n, kind, h, body, where, href, cta, alt]) => `<div class="svc-step">
+  ].map(([n, kind, h, body, where, href, cta, alt], i) => `<div class="svc-step">
       <div class="svc-in">
         <div class="svc-body">
           <div class="svc-eyebrow"><span class="n">${n}</span><span class="t">${kind}</span></div>
           <h2 class="svc-title">${h}</h2>
           <div class="svc-copy">
             <p>${body}</p>
-            <p>${where}</p>
+            <p>${svcWhere?.[i] ?? where}</p>
           </div>
           <div class="svc-cta"><a class="btn btn--lime" href="${href}">${cta}&nbsp;&nbsp;&rarr;</a></div>
         </div>
-        <div class="svc-img"><img src="${R}assets/nyc-service.png" alt="${alt}" loading="lazy"></div>
+        <div class="svc-img"><img src="${R}assets/${region.svcImages?.[i] ?? 'nyc-service.png'}" alt="${alt}" loading="lazy"></div>
       </div>
     </div>`).join('\n\n    ');
 
@@ -792,6 +884,7 @@ ${nav(depth)}
       { label: 'Home', href: R },
       { label: 'Service Areas', href: `${R}service-areas/${region.key}/` },
       { label: region.label, href: `${R}service-areas/${region.key}/` },
+      ...(region.county ? [{ label: region.county }] : []),
       { label: name },
     ])}
     <div class="lhero-grid${map ? '' : ' lhero-grid--solo'}">
@@ -945,10 +1038,10 @@ ${caseStudy}
 <section class="testi">
   <div class="testi-media" role="img" aria-label="A serene, sunlit bedroom"></div>
   <div class="testi-inner wrap">
-    <blockquote class="testi-quote">&ldquo;The air in my apartment actually feels different, and it lasts for days. No chemical smell, just clean. I&rsquo;ve stopped thinking about cleaning day.&rdquo;</blockquote>
+    <blockquote class="testi-quote">&ldquo;The air in my ${testi.space} actually feels different, and it lasts for days. No chemical smell, just clean. I&rsquo;ve stopped thinking about cleaning day.&rdquo;</blockquote>
     <div class="testi-by">
-      <img class="testi-av" src="${R}assets/avatar.jpg" alt="Rachel K.">
-      <span>Rachel K. &middot; Upper West Side &middot; Home client, 2&times; monthly</span>
+      <img class="testi-av" src="${R}assets/${testi.avatar}" alt="${testi.who}">
+      <span>${testi.by}</span>
     </div>
     <div class="testi-stats">
       <div><b>10,000+</b><span>Homes &amp; spaces cleaned</span></div>
@@ -964,8 +1057,10 @@ ${neighborhoodsBlock}
 <!-- ===================== NEARBY (API-driven) ===================== -->
 <section class="coverage">
   <div class="wrap">
-    <h2 class="sec-title">Nearby locations.</h2>
-    <p class="cov-sub">Everneat also serves these locations across ${esc(region.where)}. Each links to local service details.</p>
+    <h2 class="sec-title">${county ? 'Service areas' : 'Nearby locations.'}</h2>
+    <p class="cov-sub">${county
+      ? `We service ${siblings.length} towns and neighborhoods across ${county}. Each links to local service details. The town you are on is highlighted and unlinked.`
+      : `Everneat also serves these locations across ${esc(region.where)}. Each links to local service details.`}</p>
     ${directory(region, siblings, depth, loc.slug)}
   </div>
 </section>
@@ -981,7 +1076,9 @@ ${seoBottom}
       <h2 class="faq-title">Answers, before you ask.</h2>
       ${[
         [`Do you clean ${esc(name)}?`,
-          `Yes. ${esc(name)} is in our ${esc(region.label)} service area. Book a consultation to schedule.`],
+          county
+            ? `Yes. ${esc(name)} is one of ${siblings.length} areas we service across ${county}, ${esc(region.state)}. ${localLine}Book a consultation to schedule.`
+            : `Yes. ${esc(name)} is in our ${esc(region.label)} service area. Book a consultation to schedule.`],
         [`How much does cleaning cost in ${esc(name)}?`,
           'Transparent hourly rates, quoted up front by unit size in chat. No surprise per-room charges, and you pay when it&rsquo;s done.'],
         ['What is probiotic cleaning?',
@@ -994,7 +1091,7 @@ ${seoBottom}
           'Yes, turnovers are one of our core services. Guest-ready in under three hours, synced to your check-out calendar, with a photo report before check-in.'],
         ['What&rsquo;s included in an office cleaning?',
           'Room-by-room service on a 30, 38, or 50-point published scope, scheduled around your team, day, morning, or evening. Every point is written down before we arrive.'],
-        ['What makes Everneat different?',
+        [county ? `What makes Everneat different from other ${county} cleaners?` : 'What makes Everneat different?',
           'A probiotic treatment that keeps working for 72 hours, a published and numbered Protocol&trade; you can read before we arrive, a photo report after every visit, and a happiness guarantee: not thrilled, we re-clean free within 24 hours.'],
       ].map(([q, a], i) => `<details class="faq-item"${i === 0 ? ' open' : ''}>
         <summary>${q}</summary>
@@ -1134,6 +1231,44 @@ function selfcheck() {
   a.equal(esc('<script>&"'), '&lt;script&gt;&amp;&quot;');
   a.equal(namesList(['A', 'B', 'C', 'D', 'E'], 3), 'A, B, and C');
   a.equal(namesList(['A'], 3), 'A');
+
+  // ---- Fairfield County template (Figma 8701:25834): per-town parameters come from data.
+  const ct = REGIONS.find((r) => r.key === 'ct');
+  const towns = ct.groups.flatMap(([, slugs]) => slugs)
+    .map((slug) => ({ slug, name: slug.replace(/(^|-)(\w)/g, (_, d, c) => (d ? ' ' : '') + c.toUpperCase()) }));
+  a.equal(towns.length, 13);
+  a.deepEqual(Object.keys(ct.map.pins).sort(), towns.map((t) => t.slug).sort());   // every town has a pin
+
+  for (const town of towns) {
+    const html = renderLocation(ct, { ...town, quote: 'CT' }, towns);
+    a.equal(html.includes('{{'), false);                                           // no leaked template token
+    const [x, y] = ct.map.pins[town.slug];
+    // exactly one active pin per map (hero + coverage), at this town's designed position
+    a.equal(html.split('<circle class="on"').length - 1, 2);
+    a.equal(html.split(`<circle class="on" cx="${x}" cy="${y}"`).length - 1, 2);
+    a.equal(html.split('<circle ').length - 1, 26);
+    // current town highlighted and not linked to itself; the other 12 are
+    a.equal(html.includes(`<li class="nbh-here"><strong>${town.name}</strong>`), true);
+    a.equal(html.includes(`service-areas/ct/${town.slug}/"`), false);
+    a.equal(html.match(/<li><a href="\.\.\/\.\.\/\.\.\/service-areas\/ct\/[a-z-]+\/">/g).length, 12);
+    a.equal(html.includes(`Yes. ${town.name} is one of 13 areas we service across Fairfield County, CT. Book a consultation`), true);
+    a.equal(html.split('aria-current="page"').length - 1, 1);
+  }
+  a.deepEqual(groupColumns(ct, towns).map((g) => g.items.length), [6, 4, 3]);
+  // A town the design has no column for: fall back to A–Z rather than drop it; it gets no pin.
+  const plusOne = [...towns, { slug: 'shelton', name: 'Shelton' }];
+  a.equal(groupColumns(ct, plusOne), null);
+  a.equal(directory(ct, plusOne, 3, null).includes('service-areas/ct/shelton/'), true);
+  a.equal(regionMap(ct, plusOne, 'shelton', ct.map.heroBox, 'x').includes('class="on"'), false);
+  a.equal(groupColumns({}, towns), null);
+  // {{unique_local_sentence}}: rendered (escaped) when the API carries it, otherwise nothing.
+  a.equal(renderLocation(ct, { ...towns[0], unique_local_sentence: ' Near <the> green. ' }, towns)
+    .includes('Fairfield County, CT. Near &lt;the&gt; green. Book a consultation'), true);
+  a.equal(elsewhere('Fairfield', ct), 'the rest of Fairfield County');
+  // The shared template is untouched for regions without the county variant.
+  const nycHtml = renderLocation(REGIONS[0], { slug: 'bowery', name: 'Bowery', quote: 'Manhattan' }, mk('Bowery', 'SoHo'));
+  a.equal(nycHtml.includes('Nearby locations.') && nycHtml.includes('Rachel K.') && nycHtml.includes('What makes Everneat different?'), true);
+  a.equal(nycHtml.includes('<circle'), false);
 
   console.log('selfcheck ok');
 }

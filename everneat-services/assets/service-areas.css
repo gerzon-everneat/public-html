@@ -473,3 +473,13 @@
 /* Location hero with no designed region map (see USE_API_MAP_EMBED) goes single-column. */
 .lhero-grid--solo{grid-template-columns:1fr}
 .lhero-grid--solo .lhero-sub{max-width:70ch}
+
+/* 320px: the nowrap "Quote my Commercial Cleaning →" pill is wider than its card and
+   stretched the whole page sideways. Let the label wrap on the narrowest phones. */
+.svc-in>*{min-width:0}
+@media(max-width:420px){
+  .svc-cta .btn{white-space:normal;padding:12px 20px}
+}
+
+/* Inline region map (Figma 8711:1252 / 8711:1268) — hero card and coverage card. */
+.rmap{display:block;width:100%;height:auto}
