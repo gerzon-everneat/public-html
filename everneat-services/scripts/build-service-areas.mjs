@@ -1109,7 +1109,7 @@ ${seoBottom}
   </div>
 </section>
 
-${footer(depth, `Experience a probiotic-cleaned space. Book your first ${esc(name)} cleaning today. Quote in 60 seconds. Pay when it&rsquo;s done. Happiness guaranteed.`)}
+${footer(depth, `Experience a probiotic-cleaned space. Book your first ${esc(name)} cleaning today.${county ? '<br class="cta-br">' : ''} Quote in 60 seconds. Pay when it&rsquo;s done. Happiness guaranteed.`)}
 `;
 }
 
@@ -1287,6 +1287,9 @@ function selfcheck() {
   const nycHtml = renderLocation(REGIONS[0], { slug: 'bowery', name: 'Bowery', quote: 'Manhattan' }, mk('Bowery', 'SoHo'));
   a.equal(nycHtml.includes('Nearby locations.') && nycHtml.includes('Rachel K.') && nycHtml.includes('What makes Everneat different?'), true);
   a.equal(nycHtml.includes('<circle'), false);
+  // CTA line break after "today." on CT location pages only.
+  a.equal(renderLocation(ct, towns[0], towns).includes('cleaning today.<br class="cta-br"> Quote in 60'), true);
+  a.equal(nycHtml.includes('cta-br') || nycHtml.includes('cleaning today. Quote in 60') === false, false);
   a.equal(nycHtml.includes('0H &middot; Purify') && nycHtml.includes('after we leave.</p>'), true);
 
   // Region class: CT location pages only, never NYC/NJ.

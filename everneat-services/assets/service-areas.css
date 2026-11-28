@@ -645,6 +645,11 @@
   .region-ct .cov-sub{font-size:20px}
   .region-ct .cov-map-foot .ct{color:#64686a}
   .region-ct .svc .btn--lime{font-weight:400}
-  .region-ct .testi-inner{padding-top:154px}
-  .region-ct .testi-stats{margin-top:101px}
+  .region-ct .testi-inner{padding-top:144px}
+  .region-ct .testi-by{margin-top:3px}
+  .region-ct .testi-stats{margin-top:98px}
+  .region-ct .cmp-head .cmp-alt{line-height:14px;padding-block:29px}
+  .region-ct .cov-map-foot{position:relative;top:3px}
 }
+.region-ct .cta-br{display:none}
+@media(min-width:901px){.region-ct .cta-br{display:inline}}
