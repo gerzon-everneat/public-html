@@ -95,6 +95,12 @@
     letter-spacing:-.02em;text-shadow:0 2px 22px rgba(0,0,0,.4)}
   .hero-head .fill{color:var(--lime);border-bottom:2px solid rgba(255,255,255,.85);padding:0 6px 4px;white-space:nowrap}
   .hero-head .dd{font-style:normal;font-size:.38em;color:#fff;vertical-align:middle;margin-left:6px}
+  /* Real <select> laid invisibly over each .fill: the visible word keeps the
+     sentence's natural width, the picker stays fully native (mobile wheel,
+     keyboard, screen readers). Options mirror the live booking catalog. */
+  .hero-head .fill{position:relative;display:inline-block}
+  .hero-head .fill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
+    font:inherit;border:0;padding:0;-webkit-appearance:none;appearance:none}
   .hero-go{display:inline-grid;place-items:center;width:clamp(38px,4vw,48px);height:clamp(38px,4vw,48px);
     border-radius:50%;border:1.5px solid rgba(255,255,255,.8);color:#fff;text-decoration:none;
     margin-left:12px;vertical-align:middle;font-size:.5em;transition:background .15s,color .15s}
@@ -523,7 +529,7 @@
   <div class="hero-media" role="img" aria-label="A calm, minimal kitchen and dining room"></div>
   <div class="hero-inner wrap">
     <p class="hero-cap">A clean home you never have to check</p>
-    <h1 class="hero-head">My home needs a <span class="fill">regular<i class="dd">&#9662;</i></span> cleaning every <span class="fill">1&nbsp;week<i class="dd">&#9662;</i></span><a class="hero-go" href="../book/" aria-label="Get started">&rarr;</a></h1>
+    <h1 class="hero-head">My home needs a <span class="fill"><span class="v">regular</span><i class="dd">&#9662;</i><select aria-label="Cleaning type"><option value="Regular" selected>regular</option><option value="Deep">deep</option><option value="Moving">moving</option><option value="Post Construction">post construction</option></select></span> cleaning <span class="fill"><span class="v">every&nbsp;week</span><i class="dd">&#9662;</i><select aria-label="How often"><option value="Weekly" selected>every&nbsp;week</option><option value="Bi-Weekly">every 2 weeks</option><option value="Monthly">every month</option><option value="One Time">just once</option></select></span><a class="hero-go" href="../book/" aria-label="Get started">&rarr;</a></h1>
   </div>
   <div class="hero-ticker" aria-hidden="true">
     <div class="ticker-track">
@@ -1382,6 +1388,14 @@
   addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(update);}},{passive:true});
   update();requestAnimationFrame(loop);
 })();
+</script>
+<script>
+// Hero pickers: echo the chosen option back into the visible word.
+document.querySelectorAll('.hero-head .fill select').forEach(function(sel){
+  sel.addEventListener('change',function(){
+    sel.parentNode.querySelector('.v').innerHTML=sel.options[sel.selectedIndex].innerHTML;
+  });
+});
 </script>
 </body>
 </html>
