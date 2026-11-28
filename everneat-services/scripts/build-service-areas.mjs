@@ -106,7 +106,7 @@ const REGIONS = [
       `For events and venues in ${town}, ${st}.`,
     ],
     // Figma testimonial 8701:26325
-    testi: { space: 'home', avatar: 'ct-testi-avatar.jpg', who: 'James J.', by: 'James J. &middot; Fairfield &middot; Home client, 2&times; monthly' },
+    testi: { space: 'home', avatar: 'ct-testi-avatar.jpg', who: 'James J.', by: 'James J &middot; Fairfield &middot; Home client, 2x monthly' },
   },
   {
     key: 'nj',
@@ -898,7 +898,7 @@ ${nav(depth)}
     <div class="lhero-grid${map ? '' : ' lhero-grid--solo'}">
       <div class="lhero-copy">
         <h1>Cleaning services in ${esc(name)},<br><span class="borough">${esc(stateLabel)}.</span></h1>
-        <p class="lhero-sub">We clean homes and offices across ${esc(name)} and ${esc(near)}, using ${esc(region.manufacture)} and the same numbered Protocol&trade; for every space.</p>
+        <p class="lhero-sub">We clean homes and offices across ${esc(name)} and ${county || esc(near)}, using ${esc(region.manufacture)} and the same numbered Protocol&trade; for every space.</p>
         <div class="lhero-ctas">
           <a class="btn btn--dark" href="${R}book/">Book a consultation&nbsp;&nbsp;&rarr;</a>
           <a class="btn btn--ghost" href="#protocol">Read the Protocol&nbsp;&nbsp;&rarr;</a>
@@ -978,7 +978,7 @@ ${caseStudy}
 <section class="protect" id="protection">
   <div class="wrap">
     <h2 class="sec-title">Days of protection</h2>
-    <p class="sec-intro">Most cleans are gone by dinner. Everneat keeps working for three days after we leave.</p>
+    <p class="sec-intro">Most cleans are gone by dinner. Everneat keeps working for three days after we leave${county ? '' : '.'}</p>
 
     <div class="phases">
       <div class="phase-bands">
@@ -992,9 +992,9 @@ ${caseStudy}
         <div class="tl-node"><div class="tl-dot">3</div></div>
       </div>
       <div class="phase-desc">
-        <div class="pb"><h4>0H &middot; Purify</h4><p>Everneat Probiotic Surface Cleaner applied to every surface.</p></div>
-        <div class="pb"><h4>24&ndash;48H &middot; Protect</h4><p>Living probiotic shield stays active, metabolizing new mess.</p></div>
-        <div class="pb"><h4>72H+ &middot; Maintain</h4><p>Keep up the microbiome with the Everneat retail line between visits.</p></div>
+        <div class="pb"><h4>${county ? '0H Purify' : '0H &middot; Purify'}</h4><p>Everneat Probiotic Surface Cleaner applied to every surface.</p></div>
+        <div class="pb"><h4>${county ? '24-48H Protect' : '24&ndash;48H &middot; Protect'}</h4><p>Living probiotic shield stays active, metabolizing new mess.</p></div>
+        <div class="pb"><h4>${county ? '72H+ Maintain' : '72H+ &middot; Maintain'}</h4><p>Keep up the microbiome with the Everneat retail line between visits.</p></div>
       </div>
     </div>
   </div>
@@ -1280,10 +1280,14 @@ function selfcheck() {
   a.equal(renderLocation(ct, { ...towns[0], unique_local_sentence: ' Near <the> green. ' }, towns)
     .includes('Fairfield County, CT. Near &lt;the&gt; green. Book a consultation'), true);
   a.equal(elsewhere('Fairfield', ct), 'the rest of Fairfield County');
+  { const h = renderLocation(ct, towns[0], towns);
+    a.equal(h.includes('and Fairfield County, using') && h.includes('0H Purify') && h.includes('24-48H Protect')
+      && h.includes('72H+ Maintain') && h.includes('after we leave</p>') && h.includes('James J &middot; Fairfield &middot; Home client, 2x monthly'), true); }
   // The shared template is untouched for regions without the county variant.
   const nycHtml = renderLocation(REGIONS[0], { slug: 'bowery', name: 'Bowery', quote: 'Manhattan' }, mk('Bowery', 'SoHo'));
   a.equal(nycHtml.includes('Nearby locations.') && nycHtml.includes('Rachel K.') && nycHtml.includes('What makes Everneat different?'), true);
   a.equal(nycHtml.includes('<circle'), false);
+  a.equal(nycHtml.includes('0H &middot; Purify') && nycHtml.includes('after we leave.</p>'), true);
 
   // Region class: CT location pages only, never NYC/NJ.
   a.equal(renderLocation(ct, towns[0], towns).includes('<body class="region-ct">'), true);
